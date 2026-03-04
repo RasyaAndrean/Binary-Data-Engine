@@ -1,0 +1,124 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    
+    strategy:
+      matrix:
+        configuration: [Debug, Release]
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '8.0.x'
+    
+    - name: Setup CMake
+      uses: actions/setup-cmake@v1
+      with:
+        cmake-version: '3.28.0'
+    
+    - name: Restore NuGet dependencies
+      run: dotnet restore
+    
+    - name: Build C# Frontend
+      run: |
+        cd Frontend/BinaryDataEngine.WPF
+        dotnet build --configuration ${{ matrix.configuration }}
+    
+    - name: Build C++ Backend
+      run: |
+        cd Backend/DataEngine.DLL
+        mkdir build
+        cd build
+        cmake ..
+        cmake --build . --config ${{ matrix.configuration }}
+    
+    - name: Run C# Tests
+      run: |
+        cd Frontend/BinaryDataEngine.WPF
+        dotnet test --configuration ${{ matrix.configuration }} --no-build --verbosity normal
+    
+    - name: Run C++ Tests
+      if: matrix.configuration == 'Release'
+      run: |
+        cd Backend/DataEngine.Test/build
+        ctest --output-on-failure
+    
+    - name: Generate Coverage Report
+      if: matrix.configuration == 'Debug'
+      run: |
+        cd Frontend/BinaryDataEngine.WPF
+        dotnet test --configuration Debug --collect:"XPlat Code Coverage"
+    
+    - name: Upload Coverage
+      if: matrix.configuration == 'Debug'
+      uses: codecov/codecov-action@v3
+      with:
+        files: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+
+  publish-packages:
+    runs-on: windows-latest
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '8.0.x'
+    
+    - name: Build NuGet Package
+      run: |
+        cd Frontend/BinaryDataEngine.WPF
+        dotnet build --configuration Release
+    
+    - name: Pack NuGet Package
+      run: |
+        cd Frontend/BinaryDataEngine.WPF
+        dotnet pack --configuration Release --output ./nupkg
+    
+    - name: Publish to GitHub Packages
+      run: |
+        dotnet nuget add source --username RasyaAndrean --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/RasyaAndrean/index.json"
+        dotnet nuget push Frontend/BinaryDataEngine.WPF/nupkg/*.nupkg --source github
+      continue-on-error: true
+    
+    - name: Publish to NuGet.org
+      run: |
+        dotnet nuget push Frontend/BinaryDataEngine.WPF/nupkg/*.nupkg --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
+      if: vars.PUBLISH_TO_NUGET == 'true'
+      continue-on-error: true
+
+  code-analysis:
+    runs-on: windows-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '8.0.x'
+    
+    - name: Restore
+      run: dotnet restore
+    
+    - name: Code Analysis
+      run: |
+        cd Frontend/BinaryDataEngine.WPF
+        dotnet build --configuration Release /p:RunCodeAnalysis=true
+      continue-on-error: true

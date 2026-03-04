@@ -13,6 +13,21 @@
     <StartupUri>Views/MainWindow.xaml</StartupUri>
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
+    
+    <!-- Package Properties -->
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <PackageId>BinaryDataEngine</PackageId>
+    <PackageVersion>1.0.0</PackageVersion>
+    <Title>BinaryDataEngine</Title>
+    <Description>High-performance binary file analysis and pattern search engine with real-time memory mapping and IOCP-based pipe communication</Description>
+    <Authors>RasyaAndrean</Authors>
+    <License>Apache-2.0</License>
+    <PackageProjectUrl>https://github.com/RasyaAndrean/Binary-Data-Engine</PackageProjectUrl>
+    <PackageLicenseUrl>https://github.com/RasyaAndrean/Binary-Data-Engine/blob/main/LICENSE</PackageLicenseUrl>
+    <RepositoryUrl>https://github.com/RasyaAndrean/Binary-Data-Engine</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>binary,analysis,hex-editor,pattern-search,SIMD,high-performance,wpf,dotnet8</PackageTags>
+    <PackageReleaseNotes>Initial release: Complete binary file analysis tool with hex editor, pattern search, and comprehensive documentation</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>
