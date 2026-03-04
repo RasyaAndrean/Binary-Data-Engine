@@ -1,0 +1,63 @@
+# Build artifacts
+bin/
+obj/
+build/
+dist/
+*.exe
+*.dll
+*.o
+*.a
+*.lib
+*.so
+
+# IDE & Editor
+.vs/
+.vscode/
+*.sln.DotSettings
+*.user
+*.filters
+.idea/
+*.swp
+*.swo
+*~
+
+# CMake
+CMakeBuilds/
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+
+# .NET
+.nuget/
+packages/
+*.nupkg
+.NET.sln.DotSettings
+
+# C++
+*.pdb
+*.pch
+*.ipch
+*.VC.db
+
+# OS
+.DS_Store
+Thumbs.db
+*.tmp
+$RECYCLE.BIN/
+
+# Dependencies
+node_modules/
+vcpkg_installed/
+
+# Test results
+TestResults/
+*.trx
+coverage.xml
+
+# Documentation build
+docs/_build/
+
+# Local env
+.env
+.env.local

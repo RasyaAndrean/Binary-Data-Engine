@@ -1,0 +1,51 @@
+<UserControl x:Class="BinaryDataEngine.WPF.Controls.HexEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Background="#1E1E1E">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <!-- Toolbar -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Background="#252526" Margin="5">
+            <TextBlock Text="Offset:" Foreground="#D4D4D4" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <TextBlock Text="{Binding CurrentOffset, StringFormat=0x{0:X8}}" Foreground="#007ACC" FontFamily="Consolas"/>
+            <TextBlock Text=" Sel:" Foreground="#D4D4D4" Margin="15,0,5,0"/>
+            <TextBlock Text="{Binding SelectionStart, StringFormat=0x{0:X8}}" Foreground="#CE9178" FontFamily="Consolas"/>
+            <TextBlock Text="-" Foreground="#D4D4D4" Margin="3,0"/>
+            <TextBlock Text="{Binding SelectionEnd, StringFormat=0x{0:X8}}" Foreground="#CE9178" FontFamily="Consolas"/>
+        </StackPanel>
+        <!-- Hex dump with line numbers -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="1"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <!-- Line numbers panel -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Hidden">
+                <TextBlock 
+                    Text="{Binding LineNumbers}"
+                    FontFamily="Consolas" 
+                    FontSize="11"
+                    Foreground="#6A9955"
+                    Background="#1E1E1E"
+                    Margin="5"
+                    TextWrapping="NoWrap"/>
+            </ScrollViewer>
+            <!-- Divider -->
+            <Rectangle Grid.Column="1" Fill="#404040"/>
+            <!-- Hex dump panel -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                <TextBlock 
+                    Text="{Binding HexDump}" 
+                    FontFamily="Consolas" 
+                    FontSize="11"
+                    Foreground="#D4D4D4"
+                    Background="#1E1E1E"
+                    Margin="5"
+                    TextWrapping="NoWrap"/>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

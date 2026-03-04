@@ -1,0 +1,32 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "BinaryDataEngine", "BinaryDataEngine", "{EFEFB8CB-1DC9-4FC4-0BCD-2E496F06B5C6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Frontend", "Frontend", "{A639F02C-A157-F8D6-82AB-BABEBAACE3F8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BinaryDataEngine.WPF", "Frontend\BinaryDataEngine.WPF\BinaryDataEngine.WPF.csproj", "{1F2DF715-B506-A489-84C8-43B515345B75}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1F2DF715-B506-A489-84C8-43B515345B75}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1F2DF715-B506-A489-84C8-43B515345B75}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1F2DF715-B506-A489-84C8-43B515345B75}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1F2DF715-B506-A489-84C8-43B515345B75}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{A639F02C-A157-F8D6-82AB-BABEBAACE3F8} = {EFEFB8CB-1DC9-4FC4-0BCD-2E496F06B5C6}
+		{1F2DF715-B506-A489-84C8-43B515345B75} = {A639F02C-A157-F8D6-82AB-BABEBAACE3F8}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {89609FAC-52AF-4291-9E3A-D367A9C58EE8}
+	EndGlobalSection
+EndGlobal

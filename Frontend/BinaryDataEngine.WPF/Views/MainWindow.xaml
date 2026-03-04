@@ -1,0 +1,68 @@
+<Window x:Class="BinaryDataEngine.WPF.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:BinaryDataEngine.WPF.Views"
+        xmlns:controls="clr-namespace:BinaryDataEngine.WPF.Controls"
+        Title="Binary Data Engine" Height="600" Width="1000"
+        Background="#1E1E1E">
+    <Window.Resources>
+        <HierarchicalDataTemplate x:Key="FileViewModelTemplate" ItemsSource="{Binding Children}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding Icon}" Margin="0,0,5,0" Foreground="#569CD6"/>
+                <TextBlock Text="{Binding Name}" Foreground="#D4D4D4"/>
+            </StackPanel>
+        </HierarchicalDataTemplate>
+
+        <Style TargetType="TreeViewItem">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+            <Setter Property="Foreground" Value="#D4D4D4"/>
+            <EventSetter Event="Expanded" Handler="OnTreeViewItemExpanded"/>
+            <Setter Property="Margin" Value="2"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#094771"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <ToolBarTray DockPanel.Dock="Top" Background="#333333">
+            <ToolBar Background="#252526">
+                <Button Content="Open" Command="{Binding OpenFileCommand}" Foreground="#D4D4D4" Padding="10,5"/>
+                <Separator/>
+                <TextBlock Text="Pipe Status:" Margin="10,0,5,0" Foreground="#D4D4D4" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding PipeStatus}" Margin="0,0,10,0" Foreground="#4EC9B0" VerticalAlignment="Center"/>
+            </ToolBar>
+        </ToolBarTray>
+
+        <StatusBar DockPanel.Dock="Bottom" Background="#252526">
+            <StatusBarItem Content="{Binding Throughput}" Foreground="#D4D4D4"/>
+            <StatusBarItem Content="{Binding MemoryUsage}" Margin="20,0,0,0" Foreground="#D4D4D4"/>
+            <StatusBarItem Content="{Binding PipeStatus}" Margin="20,0,0,0" Foreground="#4EC9B0"/>
+        </StatusBar>
+
+        <Grid Background="#1E1E1E">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" MinWidth="150"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="5*" MinWidth="300"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="2*" MinWidth="150"/>
+            </Grid.ColumnDefinitions>
+
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" Text="File System" Foreground="#569CD6" FontWeight="Bold" Margin="5" FontSize="12"/>
+                <TreeView ItemsSource="{Binding FileTree}" ItemTemplate="{StaticResource FileViewModelTemplate}" Background="#252526" Foreground="#D4D4D4" VirtualizingStackPanel.IsVirtualizing="True" Margin="0"/>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="#3E3E42"/>
+
+            <controls:HexEditorView Grid.Column="2" DataContext="{Binding HexEditorViewModel}"/>
+
+            <GridSplitter Grid.Column="3" Width="5" HorizontalAlignment="Stretch" Background="#3E3E42"/>
+
+            <views:SearchView Grid.Column="4" DataContext="{Binding SearchViewModel}"/>
+        </Grid>
+    </DockPanel>
+</Window>
