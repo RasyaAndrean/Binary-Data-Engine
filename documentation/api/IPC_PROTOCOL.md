@@ -330,14 +330,14 @@ All commands can return the following error codes:
 | Code | Name | Description |
 |------|------|-------------|
 | 0x00000000 | SUCCESS | Operation completed successfully |
-| 0x80000001 | INVALID_FILE | File path is invalid or inaccessible |
-| 0x80000002 | FILE_NOT_FOUND | Specified file does not exist |
-| 0x80000003 | ACCESS_DENIED | Insufficient permissions |
-| 0x80000004 | OUT_OF_MEMORY | Memory allocation failed |
-| 0x80000005 | INVALID_PATTERN | Pattern or mask is invalid |
-| 0x80000006 | PIPE_ERROR | IPC communication error |
-| 0x80000007 | TIMEOUT | Operation timed out |
-| 0x80000008 | UNKNOWN_ERROR | Unexpected error |
+| 0x80000001 | INVALID_FILE | Invalid file handle or operation |
+| 0x80000002 | FILE_NOT_FOUND | File not found |
+| 0x80000003 | PERMISSION_DENIED | Access denied |
+| 0x80000004 | PATTERN_NOT_FOUND | Pattern not found in data |
+| 0x80000005 | INVALID_PATTERN | Invalid pattern format |
+| 0x80000006 | PIPE_ERROR | Pipe communication error |
+| 0x80000007 | MEMORY_ERROR | Memory allocation failed |
+| 0x80000009 | UNKNOWN_ERROR | Unknown error |
 
 ## Message Framing
 
