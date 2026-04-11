@@ -8,16 +8,22 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Frontend", "Frontend", "{A6
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BinaryDataEngine.WPF", "Frontend\BinaryDataEngine.WPF\BinaryDataEngine.WPF.csproj", "{1F2DF715-B506-A489-84C8-43B515345B75}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BinaryDataEngine.WPF.Tests", "Frontend\BinaryDataEngine.WPF.Tests\BinaryDataEngine.WPF.Tests.csproj", "{2A3B4C5D-6E7F-8A9B-0C1D-2E3F4A5B6C7D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
-		Debug|Any CPU = Debug|Any CPU
-		Release|Any CPU = Release|Any CPU
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{1F2DF715-B506-A489-84C8-43B515345B75}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{1F2DF715-B506-A489-84C8-43B515345B75}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{1F2DF715-B506-A489-84C8-43B515345B75}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{1F2DF715-B506-A489-84C8-43B515345B75}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1F2DF715-B506-A489-84C8-43B515345B75}.Debug|x64.ActiveCfg = Debug|x64
+		{1F2DF715-B506-A489-84C8-43B515345B75}.Debug|x64.Build.0 = Debug|x64
+		{1F2DF715-B506-A489-84C8-43B515345B75}.Release|x64.ActiveCfg = Release|x64
+		{1F2DF715-B506-A489-84C8-43B515345B75}.Release|x64.Build.0 = Release|x64
+		{2A3B4C5D-6E7F-8A9B-0C1D-2E3F4A5B6C7D}.Debug|x64.ActiveCfg = Debug|x64
+		{2A3B4C5D-6E7F-8A9B-0C1D-2E3F4A5B6C7D}.Debug|x64.Build.0 = Debug|x64
+		{2A3B4C5D-6E7F-8A9B-0C1D-2E3F4A5B6C7D}.Release|x64.ActiveCfg = Release|x64
+		{2A3B4C5D-6E7F-8A9B-0C1D-2E3F4A5B6C7D}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -25,6 +31,7 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{A639F02C-A157-F8D6-82AB-BABEBAACE3F8} = {EFEFB8CB-1DC9-4FC4-0BCD-2E496F06B5C6}
 		{1F2DF715-B506-A489-84C8-43B515345B75} = {A639F02C-A157-F8D6-82AB-BABEBAACE3F8}
+		{2A3B4C5D-6E7F-8A9B-0C1D-2E3F4A5B6C7D} = {A639F02C-A157-F8D6-82AB-BABEBAACE3F8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {89609FAC-52AF-4291-9E3A-D367A9C58EE8}

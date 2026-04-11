@@ -40,7 +40,7 @@ namespace BinaryDataEngine.WPF.Services
             try
             {
                 _pipe = new NamedPipeClientStream(".", _pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
-                _pipe.ConnectAsync(timeoutMs).Wait(timeoutMs);
+                await _pipe.ConnectAsync(timeoutMs);
                 _connected = true;
                 _ = ReadLoopAsync();
                 return true;
