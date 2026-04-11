@@ -1,178 +1,114 @@
 # API Reference
 
-This document provides comprehensive API documentation for BinaryDataEngine.
-
-## Table of Contents
-
-- [C++ Backend API](#c-backend-api)
-  - [DataEngine Exports](#dataengine-exports)
-  - [Error Codes](#error-codes)
-- [C# Frontend API](#c-frontend-api)
-  - [PipeClientService](#pipeclientservice)
-  - [ViewModels](#viewmodels)
-- [IPC Protocol](#ipc-protocol)
-  - [Message Format](#message-format)
-  - [Commands](#commands)
-
 ## C++ Backend API
 
-### DataEngine Exports
+The backend is a native DLL (`DataEngine.dll`) exporting a C API. All string parameters use `wchar_t*` (UTF-16). Functions return `DWORD` error codes where `0` means success.
 
-The C++ backend exposes the following functions through `DataEngine.dll`:
+### Exported Functions
 
-#### Memory Operations
-
-```cpp
-/**
- * @brief Maps a file to memory for zero-copy access
- * @param filePath Null-terminated UTF-8 string path to file
- * @return Memory map handle (void*) or nullptr on failure
- */
-extern "C" __declspec(dllexport) void* MapFileToMemory(const char* filePath);
-
-/**
- * @brief Releases a memory mapping
- * @param handle Memory map handle returned by MapFileToMemory
- */
-extern "C" __declspec(dllexport) void ReleaseMemoryMap(void* handle);
-
-/**
- * @brief Gets the size of a memory mapping
- * @param handle Memory map handle
- * @return Size in bytes, or 0 on error
- */
-extern "C" __declspec(dllexport) size_t GetMemoryMapSize(void* handle);
-
-/**
- * @brief Gets pointer to memory mapping data
- * @param handle Memory map handle
- * @return Pointer to data, or nullptr on error
- */
-extern "C" __declspec(dllexport) const unsigned char* GetMemoryMapData(void* handle);
-```
-
-#### Shared Memory Operations
+#### MapFileToMemory
 
 ```cpp
-/**
- * @brief Creates a shared memory block
- * @param name Null-terminated UTF-8 string name for shared memory
- * @param size Size of shared memory block in bytes
- * @return Shared memory handle (void*) or nullptr on failure
- */
-extern "C" __declspec(dllexport) void* CreateSharedMemory(const char* name, size_t size);
-
-/**
- * @brief Opens an existing shared memory block
- * @param name Null-terminated UTF-8 string name for shared memory
- * @return Shared memory handle (void*) or nullptr on failure
- */
-extern "C" __declspec(dllexport) void* OpenSharedMemory(const char* name);
-
-/**
- * @brief Closes a shared memory handle
- * @param handle Shared memory handle
- */
-extern "C" __declspec(dllexport) void CloseSharedMemory(void* handle);
-
-/**
- * @brief Gets pointer to shared memory data
- * @param handle Shared memory handle
- * @return Pointer to data, or nullptr on error
- */
-extern "C" __declspec(dllexport) unsigned char* GetSharedMemoryData(void* handle);
+DWORD MapFileToMemory(
+    const wchar_t* filePath,    // Path to file
+    HANDLE* outHandle,          // Receives file mapping handle
+    BYTE** outPtr,              // Receives pointer to mapped data
+    size_t* outSize);           // Receives file size in bytes
 ```
 
-#### Pattern Search Operations
+Opens a file and creates a read-only memory mapping. Returns `0` on success or an error code.
+
+#### ReleaseMemoryMap
 
 ```cpp
-/**
- * @brief Searches for an array-of-bytes pattern in memory
- * @param data Pointer to data to search in
- * @param dataSize Size of data in bytes
- * @param pattern Pointer to pattern bytes
- * @param patternSize Size of pattern in bytes
- * @param mask Pointer to mask bytes (0 = wildcard, non-zero = must match)
- * @param maskSize Size of mask (must equal patternSize)
- * @return Offset of first match, or -1 if not found
- */
-extern "C" __declspec(dllexport) long long SearchAOBPattern(
-    const unsigned char* data, size_t dataSize,
-    const unsigned char* pattern, size_t patternSize,
-    const unsigned char* mask, size_t maskSize);
+DWORD ReleaseMemoryMap(HANDLE handle, BYTE* ptr);
 ```
+
+Releases a memory mapping previously created by `MapFileToMemory`.
+
+#### SearchAOBPattern
+
+```cpp
+INT64 SearchAOBPattern(
+    const BYTE* data,           // Data buffer to search
+    size_t dataSize,            // Size of data buffer
+    const BYTE* pattern,        // Pattern bytes to find
+    const BYTE* mask,           // Mask (0x00 = wildcard, non-zero = must match)
+    size_t patternSize);        // Length of pattern and mask
+```
+
+Searches for an array-of-bytes pattern using the Boyer-Moore-Horspool algorithm. Returns the byte offset of the first match, or `-1` if not found.
+
+#### CreateSharedMemory
+
+```cpp
+HANDLE CreateSharedMemory(const wchar_t* name, size_t size);
+```
+
+Creates a named shared memory region. Returns a handle, or `nullptr` on failure.
+
+#### MapSharedMemory
+
+```cpp
+BYTE* MapSharedMemory(const wchar_t* name, size_t* outSize);
+```
+
+Maps an existing shared memory region by name. Returns a pointer to the data, or `nullptr` on failure.
+
+#### ReleaseSharedMemory
+
+```cpp
+DWORD ReleaseSharedMemory(HANDLE handle);
+```
+
+Releases a shared memory mapping.
 
 ### Error Codes
 
-All functions return error codes through the IPC layer. The following error codes are defined:
+| Hex | Name | Description |
+|-----|------|-------------|
+| `0x00000000` | Success | Operation completed |
+| `0x80000001` | InvalidFile | Invalid file handle or operation |
+| `0x80000002` | FileNotFound | File not found |
+| `0x80000003` | PermissionDenied | Access denied |
+| `0x80000004` | PatternNotFound | Pattern not found in data |
+| `0x80000005` | InvalidPattern | Invalid pattern format |
+| `0x80000006` | PipeError | Pipe communication error |
+| `0x80000007` | MemoryError | Memory allocation failed |
+| `0x80000009` | UnknownError | Unknown error |
 
-| Code | Name | Description |
-|------|------|-------------|
-| 0x00000000 | SUCCESS | Operation completed successfully |
-| 0x80000001 | INVALID_FILE | File path is invalid or inaccessible |
-| 0x80000002 | FILE_NOT_FOUND | Specified file does not exist |
-| 0x80000003 | ACCESS_DENIED | Insufficient permissions to access file |
-| 0x80000004 | OUT_OF_MEMORY | Memory allocation failed |
-| 0x80000005 | INVALID_PATTERN | Pattern or mask is invalid |
-| 0x80000006 | PIPE_ERROR | IPC pipe communication error |
-| 0x80000007 | TIMEOUT | Operation timed out |
-| 0x80000008 | UNKNOWN_ERROR | Unexpected error occurred |
+---
 
 ## C# Frontend API
 
+### P/Invoke Bindings (`DataEngineInterop`)
+
+```csharp
+internal static class DataEngineInterop
+{
+    static extern IntPtr CreateSharedMemory(string name, UIntPtr size);
+    static extern bool MapFileToMemory(string filePath, out IntPtr handle, out IntPtr ptr, out UIntPtr outSize);
+    static extern long SearchAOBPattern(IntPtr data, UIntPtr dataSize, IntPtr pattern, IntPtr mask, UIntPtr patternSize);
+    static extern void ReleaseMemoryMap(IntPtr handle, IntPtr ptr);
+}
+```
+
 ### PipeClientService
 
-The main service for communicating with the C++ backend.
+Async named pipe client for communicating with the backend.
 
 ```csharp
 public class PipeClientService : IDisposable
 {
-    /// <summary>
-    /// Initializes a new instance of PipeClientService
-    /// </summary>
-    public PipeClientService();
-
-    /// <summary>
-    /// Connects to the backend pipe server
-    /// </summary>
-    public Task ConnectAsync();
-
-    /// <summary>
-    /// Disconnects from the backend
-    /// </summary>
-    public Task DisconnectAsync();
-
-    /// <summary>
-    /// Searches for a pattern in the currently mapped file
-    /// </summary>
-    /// <param name="pattern">Pattern bytes to search for</param>
-    /// <param name="mask">Mask bytes (null = no wildcards)</param>
-    /// <returns>Search result with offset and timing</returns>
-    public Task<SearchResult> SearchPatternAsync(byte[] pattern, byte[] mask = null);
-
-    /// <summary>
-    /// Maps a file to memory
-    /// </summary>
-    /// <param name="filePath">Path to file to map</param>
-    /// <returns>True if successful</returns>
-    public Task<bool> MapFileAsync(string filePath);
-
-    /// <summary>
-    /// Gets the size of the currently mapped file
-    /// </summary>
-    public long MappedFileSize { get; }
-
-    /// <summary>
-    /// Event raised when connection status changes
-    /// </summary>
-    public event EventHandler<bool> ConnectionStatusChanged;
-
-    /// <summary>
-    /// Event raised when an error occurs
-    /// </summary>
-    public event EventHandler<Exception> ErrorOccurred;
+    public PipeClientService(string pipeName);
+    public async Task<bool> ConnectAsync(int timeoutMs = 1000);
+    public async Task<PipeResponse> SendCommandAsync(PipeRequest request);
+    public void Dispose();
 }
 ```
+
+- `ConnectAsync` returns `false` if the pipe server is not running.
+- `SendCommandAsync` sends a JSON request and waits for the response. Throws `DataEnginePipeException` on communication failure and the appropriate exception type if the response contains an error code.
 
 ### ViewModels
 
@@ -181,40 +117,14 @@ public class PipeClientService : IDisposable
 ```csharp
 public class MainViewModel : INotifyPropertyChanged
 {
-    /// <summary>
-    /// Command to open a file for analysis
-    /// </summary>
+    public ObservableCollection<FileViewModel> FileTree { get; }
+    public HexEditorViewModel HexEditorViewModel { get; }
+    public SearchViewModel SearchViewModel { get; }
     public ICommand OpenFileCommand { get; }
-
-    /// <summary>
-    /// Command to perform pattern search
-    /// </summary>
-    public ICommand SearchCommand { get; }
-
-    /// <summary>
-    /// Currently selected file path
-    /// </summary>
-    public string SelectedFilePath { get; set; }
-
-    /// <summary>
-    /// Search pattern as hex string
-    /// </summary>
-    public string SearchPattern { get; set; }
-
-    /// <summary>
-    /// Search mask as hex string (optional)
-    /// </summary>
-    public string SearchMask { get; set; }
-
-    /// <summary>
-    /// Current status message
-    /// </summary>
-    public string StatusMessage { get; set; }
-
-    /// <summary>
-    /// Is operation in progress
-    /// </summary>
-    public bool IsBusy { get; set; }
+    public ICommand ExpandFolderCommand { get; }
+    public string PipeStatus { get; set; }
+    public string Throughput { get; set; }
+    public string MemoryUsage { get; set; }
 }
 ```
 
@@ -223,228 +133,72 @@ public class MainViewModel : INotifyPropertyChanged
 ```csharp
 public class HexEditorViewModel : INotifyPropertyChanged
 {
-    /// <summary>
-    /// Hex dump lines for display
-    /// </summary>
-    public ObservableCollection<HexLine> HexLines { get; }
-
-    /// <summary>
-    /// Currently selected offset
-    /// </summary>
-    public long SelectedOffset { get; set; }
-
-    /// <summary>
-    /// Loads data for hex display
-    /// </summary>
-    /// <param name="data">Data to display</param>
-    /// <param name="offset">Starting offset</param>
-    public void LoadData(byte[] data, long offset);
-
-    /// <summary>
-    /// Highlights a pattern match
-    /// </summary>
-    /// <param name="offset">Match offset</param>
-    /// <param name="length">Match length</param>
-    public void HighlightMatch(long offset, int length);
+    public byte[] Data { get; set; }
+    public byte[] RawData { get; }
+    public string HexDump { get; }
+    public string LineNumbers { get; }
+    public long CurrentOffset { get; set; }
+    public long SelectionStart { get; set; }
+    public long SelectionEnd { get; set; }
+    public ICommand JumpToOffsetCommand { get; }
+    public ICommand SelectRangeCommand { get; }
+    public void LoadFileData(byte[] data);
 }
 ```
 
-## IPC Protocol
-
-### Message Format
-
-All IPC communication uses JSON with the following structure:
-
-```json
-{
-  "id": "unique-request-id",
-  "cmd": "COMMAND_NAME",
-  "params": {
-    "param1": "value1",
-    "param2": 42
-  }
-}
-```
-
-Response format:
-
-```json
-{
-  "id": "matching-request-id",
-  "status": "OK",
-  "result": {
-    "data": "result data"
-  }
-}
-```
-
-### Commands
-
-#### MAP_FILE
-
-Maps a file to memory for analysis.
-
-**Request:**
-```json
-{
-  "id": "req-001",
-  "cmd": "MAP_FILE",
-  "params": {
-    "path": "C:\\data\\file.bin"
-  }
-}
-```
-
-**Response:**
-```json
-{
-  "id": "req-001",
-  "status": "OK",
-  "result": {
-    "size": 1048576,
-    "handle": "file_handle_123"
-  }
-}
-```
-
-#### SEARCH_AOB
-
-Searches for an Array-of-Bytes pattern.
-
-**Request:**
-```json
-{
-  "id": "req-002",
-  "cmd": "SEARCH_AOB",
-  "params": {
-    "pattern": [72, 139, 0, 0, 0, 0],
-    "mask": [255, 255, 0, 0, 0, 0]
-  }
-}
-```
-
-**Response:**
-```json
-{
-  "id": "req-002",
-  "status": "OK",
-  "result": {
-    "matches": [
-      {
-        "offset": 139264,
-        "length": 6
-      }
-    ],
-    "elapsed_us": 847
-  }
-}
-```
-
-## Error Handling
-
-### Exception Types
-
-The C# frontend defines specific exception types:
+#### SearchViewModel
 
 ```csharp
-/// <summary>
-/// Base exception for DataEngine operations
-/// </summary>
-public class DataEngineException : Exception
+public class SearchViewModel : INotifyPropertyChanged
 {
-    public int ErrorCode { get; }
-}
-
-/// <summary>
-/// File access related exceptions
-/// </summary>
-public class FileAccessException : DataEngineException { }
-
-/// <summary>
-/// Pattern search related exceptions
-/// </summary>
-public class PatternException : DataEngineException { }
-
-/// <summary>
-/// IPC pipe communication exceptions
-/// </summary>
-public class PipeException : DataEngineException { }
-
-/// <summary>
-/// Timeout exceptions
-/// </summary>
-public class TimeoutException : DataEngineException { }
-
-/// <summary>
-/// Out of memory exceptions
-/// </summary>
-public class OutOfMemoryException : DataEngineException { }
-```
-
-### Error Code Mapping
-
-Error codes are mapped from C++ HRESULT values to C# exceptions:
-
-| HRESULT | C# Exception | Description |
-|---------|--------------|-------------|
-| 0x80000001 | FileAccessException | Invalid file access |
-| 0x80000002 | FileAccessException | File not found |
-| 0x80000003 | FileAccessException | Access denied |
-| 0x80000004 | OutOfMemoryException | Memory allocation failed |
-| 0x80000005 | PatternException | Invalid pattern |
-| 0x80000006 | PipeException | Pipe communication error |
-| 0x80000007 | TimeoutException | Operation timeout |
-| 0x80000008 | DataEngineException | Unknown error |
-
-## Performance Considerations
-
-### Memory Usage
-
-- Memory mapping uses zero-copy access
-- Shared memory blocks are double-buffered
-- File data is not loaded into managed memory
-
-### Threading
-
-- All IPC operations are asynchronous
-- UI thread is never blocked
-- Background processing uses Task-based concurrency
-
-### Scalability
-
-- IOCP server supports 1000+ concurrent clients
-- Memory mapping scales to 2GB+ files
-- SIMD acceleration for pattern matching
-
-## Examples
-
-### Basic File Mapping and Search
-
-```csharp
-using var client = new PipeClientService();
-await client.ConnectAsync();
-
-// Map a file
-await client.MapFileAsync(@"C:\data\large_file.bin");
-
-// Search for a pattern
-var pattern = new byte[] { 0x48, 0x8B, 0x00 }; // mov rax, [rax]
-var result = await client.SearchPatternAsync(pattern);
-
-if (result.Offset >= 0)
-{
-    Console.WriteLine($"Pattern found at offset: 0x{result.Offset:X}");
+    public string Pattern { get; set; }
+    public ObservableCollection<SearchResult> Results { get; }
+    public ICommand SearchCommand { get; }
 }
 ```
 
-### Advanced Pattern Search with Wildcards
+### Models
+
+#### PipeRequest
 
 ```csharp
-// Search for mov rax, [register] with wildcard
-var pattern = new byte[] { 0x48, 0x8B, 0x00 }; // mov rax, [rax]
-var mask = new byte[] { 0xFF, 0xFF, 0x00 };    // ?? means wildcard
-
-var result = await client.SearchPatternAsync(pattern, mask);
+public class PipeRequest
+{
+    public int CommandId { get; set; }
+    public string? Command { get; set; }        // "AOB_SEARCH", "MAP_FILE_TO_MEMORY", etc.
+    public string? FilePath { get; set; }
+    public string? Pattern { get; set; }
+    public string? Mask { get; set; }
+    public long Offset { get; set; }
+    public long Size { get; set; }
+    public string? SharedMemoryName { get; set; }
+}
 ```
 
-See [IPC Protocol](IPC_PROTOCOL.md) for detailed message formats and [Error Handling](../../guides/ERROR_HANDLING.md) for comprehensive error management.
+#### PipeResponse
+
+```csharp
+public class PipeResponse
+{
+    public int CommandId { get; set; }
+    public string? Command { get; set; }
+    public int ErrorCode { get; set; }
+    public string? ErrorMessage { get; set; }
+    public object? Result { get; set; }
+    public long Offset { get; set; }
+    public long Size { get; set; }
+    public bool IsSuccess { get; }
+    public bool IsError { get; }
+}
+```
+
+### Exception Hierarchy
+
+```
+DataEngineException (base)
+├── DataEngineFileException       codes 0x80000001-0x80000003
+├── DataEnginePatternException    codes 0x80000004-0x80000005
+└── DataEnginePipeException       code  0x80000006
+```
+
+See [Error Handling](../guides/ERROR_HANDLING.md) for details.

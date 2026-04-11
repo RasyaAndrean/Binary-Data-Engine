@@ -19,7 +19,7 @@ This guide covers setting up a development environment for BinaryDataEngine.
 #### Windows Development Tools
 
 - **Operating System**: Windows 10 version 1903 or later (x64)
-- **Visual Studio 2024**: Community, Professional, or Enterprise edition
+- **Visual Studio 2022**: Community, Professional, or Enterprise edition
   - Workloads: ".NET desktop development" and "Desktop development with C++"
   - Individual components: C++ CMake tools, Windows SDK 10.0.22621+
 
@@ -30,7 +30,7 @@ This guide covers setting up a development environment for BinaryDataEngine.
 
 #### C++ Development
 
-- **MSVC 17.0+**: Included with Visual Studio 2024
+- **MSVC 17.0+**: Included with Visual Studio 2022
 - **Windows SDK**: Latest version (10.0.22621+)
 - **CMake 3.28+**: Download from [cmake.org](https://cmake.org/download/)
 

@@ -1,321 +1,222 @@
-# BinaryDataEngine
-
 <div align="center">
 
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![.NET 8.0](https://img.shields.io/badge/.NET-8.0-blueviolet)](https://dotnet.microsoft.com)
-[![C++20](https://img.shields.io/badge/C%2B%2B-20-blue)](https://isocpp.org)
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](#)
-[![Code Coverage](https://img.shields.io/badge/coverage-88%25-green)](#)
+<br>
 
-**A high-performance binary file analysis and pattern search engine with real-time memory mapping and IOCP-based pipe communication.**
+<h1>Binary Data Engine</h1>
 
-[Features](#features) • [Quick Start](#quick-start) • [Documentation](#documentation) • [Contributing](#contributing) • [License](#license)
+<p><strong>High-performance binary file analysis and pattern search engine</strong></p>
+
+<p>
+  <a href="https://github.com/RasyaAndrean/Binary-Data-Engine/actions/workflows/ci.yml"><img src="https://github.com/RasyaAndrean/Binary-Data-Engine/actions/workflows/ci.yml/badge.svg" alt="CI/CD"></a>
+  <a href="https://opensource.org/licenses/Apache-2.0"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License"></a>
+  <a href="https://dotnet.microsoft.com"><img src="https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet" alt=".NET 8"></a>
+  <a href="https://isocpp.org"><img src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus" alt="C++20"></a>
+  <a href="https://github.com/RasyaAndrean/Binary-Data-Engine/releases"><img src="https://img.shields.io/badge/Platform-Windows_x64-0078D4?logo=windows" alt="Platform"></a>
+</p>
+
+<p>
+  <a href="#getting-started">Getting Started</a> &middot;
+  <a href="documentation/architecture/ARCHITECTURE.md">Architecture</a> &middot;
+  <a href="documentation/api/API.md">API Reference</a> &middot;
+  <a href="CONTRIBUTING.md">Contributing</a> &middot;
+  <a href="ROADMAP.md">Roadmap</a>
+</p>
+
+<br>
 
 </div>
 
-## Overview
+---
 
-BinaryDataEngine is a professional-grade tool for analyzing large binary files in real-time. Built with modern C++ (20 std) backend and .NET 8 WPF frontend, it provides:
+## About
 
-- **Zero-copy memory mapping** for efficient handling of large files
-- **SIMD-accelerated pattern search** (Array-of-Bytes) with wildcard support
-- **IOCP-based pipe server** for scalable concurrent client connections
-- **JSON-RPC style IPC** between frontend and backend
-- **Comprehensive error handling** with 9 error codes mapped across layers
-- **Full async/await support** in C# for responsive UI
+Binary Data Engine is a desktop application for inspecting and searching binary files. It combines a **C++20 native backend** for raw speed with a **.NET 8 WPF frontend** for a modern editing experience.
 
-## Features
+**Key capabilities:**
 
-### 🚀 High-Performance Backend (C++)
+- **Zero-copy memory mapping** &mdash; opens files of any size without loading them entirely into RAM
+- **Array-of-Bytes (AOB) pattern search** &mdash; Boyer-Moore-Horspool algorithm with wildcard mask support
+- **IOCP pipe server** &mdash; async named-pipe IPC between the frontend and backend
+- **Three-panel interface** &mdash; file tree, hex editor, and search panel in one window
 
-| Feature | Details |
-|---------|---------|
-| **Memory Mapping** | Zero-copy file access via Windows memory mapping APIs |
-| **Pattern Search** | SSE4.2 SIMD acceleration for 16-byte patterns, BMH algorithm fallback |
-| **Shared Memory** | Double-buffered shared memory blocks with atomic coordination |
-| **Pipe Server** | IOCP-based server supporting 1000+ concurrent clients |
-| **Error Codes** | 9 distinct error codes with HRESULT mapping |
-
-### 🎨 Modern Frontend (C# WPF)
-
-| Feature | Details |
-|---------|---------|
-| **File Explorer** | TreeView with lazy-loaded directory structure |
-| **Hex Editor** | Real-time hex dump with line numbers and offset selection |
-| **Pattern Search** | AOB search with wildcard mask support |
-| **Command Palette** | MVVM-based command dispatching system |
-| **Error Messages** | Intelligent error display with user-friendly descriptions |
-
-### 🔗 Robust IPC Layer
-
-| Feature | Details |
-|---------|---------|
-| **Protocol** | Named pipes with JSON framing (4096B messages) |
-| **Commands** | MapFileToMemory, SearchAOBPattern, SharedMemory ops |
-| **Error Propagation** | End-to-end error code mapping (C++ → C# → UI) |
-| **Async Architecture** | Task-based async/await pattern throughout |
-
-## Quick Start
+## Getting Started
 
 ### Prerequisites
 
-- **Windows 10 or later** (x64)
-- **.NET 8.0 SDK** or Runtime
-- **Visual Studio 2024** (or MSBuild 18.3+) for C++ compilation
-- **CMake 3.28+** for C++ project configuration
+| Requirement | Version |
+|---|---|
+| Windows | 10 or later (x64) |
+| .NET SDK | 8.0+ |
+| Visual Studio / MSVC Build Tools | 2022+ |
+| CMake | 3.28+ |
 
-### Installation
+### Build
 
 ```bash
-# Clone the repository
-git clone https://github.com/RasyaAndrean/BinaryDataEngine.git
-cd BinaryDataEngine
+git clone https://github.com/RasyaAndrean/Binary-Data-Engine.git
+cd Binary-Data-Engine
 
-# Build C# Frontend
-cd Frontend/BinaryDataEngine.WPF
-dotnet build --configuration Release
+# Frontend (C# WPF)
+dotnet build Frontend/BinaryDataEngine.WPF/BinaryDataEngine.WPF.csproj -c Release
 
-# Build C++ Backend
-cd ../../Backend/DataEngine.DLL
-mkdir build && cd build
-cmake ..
-cmake --build . --config Release
+# Backend (C++ DLL)
+cd Backend/DataEngine.DLL
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
 ```
 
-### Running
+### Run
 
 ```bash
-# Start the backend server (required)
-# The backend runs as a named pipe server listening for client connections
+# Copy DataEngine.dll from Backend/DataEngine.DLL/build/Release/ into the frontend output directory, then:
+Frontend\BinaryDataEngine.WPF\bin\x64\Release\net8.0-windows\BinaryDataEngine.WPF.exe
+```
 
-# Start the WPF application
-cd Frontend/BinaryDataEngine.WPF/bin/Release/net8.0-windows
-BinaryDataEngine.WPF.exe
+### Test
+
+```bash
+# C# unit tests (48 tests)
+dotnet test Frontend/BinaryDataEngine.WPF.Tests/BinaryDataEngine.WPF.Tests.csproj
+
+# C++ unit tests
+cd Backend/DataEngine.Test
+cmake -B build && cmake --build build --config Release
+cd build && ctest --output-on-failure -C Release
 ```
 
 ## Architecture
 
-### System Overview
-
 ```
-┌─────────────────────────────────────────────────┐
-│         BinaryDataEngine.WPF (C# Frontend)      │
-│                  MVVM Pattern                    │
-│  ┌──────────────┐ ┌──────────┐ ┌────────────┐  │
-│  │ HexEditor    │ │FileSystem│ │SearchPanel │  │
-│  │ ViewModel    │ │Service   │ │ ViewModel  │  │
-│  └──────────────┘ └──────────┘ └────────────┘  │
-└─────────────────┬───────────────────────────────┘
-                  │ Named Pipe IPC
-                  │ (JSON Request/Response)
-                  ↓
-┌─────────────────────────────────────────────────┐
-│      DataEngine.DLL (C++ Backend)               │
-│           IOCP Pipe Server                       │
-│  ┌──────────────┐ ┌──────────┐ ┌────────────┐  │
-│  │MemoryMap    │ │AOBSearch │ │SharedMem   │  │
-│  │(zero-copy)  │ │(SIMD)    │ │(double-buf)│  │
-│  └──────────────┘ └──────────┘ └────────────┘  │
-└─────────────────────────────────────────────────┘
+                    ┌──────────────────────────────────────────┐
+                    │      BinaryDataEngine.WPF  (.NET 8)      │
+                    │               MVVM  Pattern               │
+                    │                                          │
+                    │  MainViewModel ─┬─ HexEditorViewModel    │
+                    │                 ├─ SearchViewModel        │
+                    │                 └─ FileSystemService      │
+                    └──────────┬───────────────────────────────┘
+                               │  Named Pipe (JSON)
+                               ▼
+                    ┌──────────────────────────────────────────┐
+                    │      DataEngine.dll  (C++20)              │
+                    │                                          │
+                    │  MemoryMap ── AOBSearch ── SharedMemory   │
+                    │         PipeServer  ── ErrorHandler       │
+                    └──────────────────────────────────────────┘
 ```
 
-See [Architecture Documentation](documentation/architecture/ARCHITECTURE.md) for details.
+The frontend communicates with the native backend over a **named pipe** using a JSON request/response protocol. The backend performs all heavy work &mdash; file I/O, pattern matching, and memory management &mdash; while the frontend handles rendering and user interaction.
 
-## Documentation
-
-Complete documentation is available in the `documentation/` folder:
-
-- **[API Reference](documentation/api/API.md)** - Detailed C++ and C# API documentation
-- **[Architecture Guide](documentation/architecture/ARCHITECTURE.md)** - System design and component interaction
-- **[Development Setup](documentation/development/SETUP.md)** - Build environment configuration
-- **[Getting Started](documentation/guides/GETTING_STARTED.md)** - Tutorial for first-time users
-- **[Testing Guide](documentation/testing/TESTING.md)** - Unit testing and integration testing
-- **[IPC Protocol](documentation/api/IPC_PROTOCOL.md)** - Named pipe communication format
+See [Architecture Documentation](documentation/architecture/ARCHITECTURE.md) for the full design.
 
 ## Project Structure
 
 ```
-BinaryDataEngine/
+Binary-Data-Engine/
 ├── Frontend/
-│   └── BinaryDataEngine.WPF/          # C# WPF Application (.NET 8)
-│       ├── Views/                     # XAML windows and user controls
-│       ├── ViewModels/                # MVVM view models
-│       ├── Models/                    # Data transfer objects
-│       ├── Services/                  # IPC, file system services
-│       ├── Exceptions/                # Custom exception types
-│       └── Tests/                     # 46 xUnit unit tests
+│   ├── BinaryDataEngine.WPF/            # WPF application (.NET 8)
+│   │   ├── Views/                        #   XAML views
+│   │   ├── ViewModels/                   #   MVVM view models
+│   │   ├── Models/                       #   DTOs (PipeRequest, PipeResponse, etc.)
+│   │   ├── Services/                     #   PipeClient, FileSystem, MemoryMap, Interop
+│   │   ├── Exceptions/                   #   DataEngineException hierarchy + ErrorMapper
+│   │   ├── Controls/                     #   HexEditor custom controls
+│   │   ├── Themes/                       #   Dark theme resources
+│   │   └── Tests/                        #   48 xUnit tests
+│   └── BinaryDataEngine.WPF.Tests/       # Test runner project
+│
 ├── Backend/
-│   ├── DataEngine.DLL/                # C++ Backend DLL
-│   │   ├── src/                       # Implementation files
-│   │   ├── includes/                  # Header files
-│   │   ├── exports/                   # Public API headers
-│   │   └── build/                     # CMake build output
-│   └── DataEngine.Test/               # C++ 38 Google Test cases
-├── documentation/                      # Comprehensive docs
-│   ├── api/                           # API reference
-│   ├── architecture/                  # System design
-│   ├── development/                   # Dev guides
-│   ├── guides/                        # User tutorials
-│   └── testing/                       # Test documentation
-└── README.md                          # This file
+│   ├── DataEngine.DLL/                   # C++20 shared library
+│   │   ├── exports/                      #   Public C API header
+│   │   └── src/                          #   Memory map, AOB search, pipe server, shared memory
+│   └── DataEngine.Test/                  # C++ unit tests
+│
+├── documentation/                        # Guides, API reference, architecture docs
+├── .github/workflows/                    # CI/CD (build, test, release)
+└── Uranus.sln                            # Visual Studio solution
 ```
 
-## Code Statistics
+## IPC Protocol
 
-| Metric | Value |
-|--------|-------|
-| **C# Code** | 3,000+ lines |
-| **C++ Code** | 500+ lines |
-| **Unit Tests** | 84 tests (46 C#, 38 C++) |
-| **Documentation** | 20+ pages |
-| **Build Artifacts** | 2 DLLs (1.2 MB + 15 KB) |
+The frontend and backend communicate via the `\\.\pipe\DataEnginePipe` named pipe. Messages are newline-delimited JSON.
 
-## Building from Source
-
-### Prerequisites for Build
-
-```bash
-# Windows SDK
-# Visual Studio 2024 Build Tools / Community Edition
-# CMake 3.28+
-# .NET 8.0 SDK
+**Request:**
+```json
+{
+  "command_id": 1,
+  "command": "AOB_SEARCH",
+  "file_path": "C:\\data.bin",
+  "pattern": "48 8B 44",
+  "mask": "FF FF FF"
+}
 ```
 
-### Build Steps
-
-```bash
-# Clone and navigate
-git clone https://github.com/RasyaAndrean/BinaryDataEngine.git
-cd BinaryDataEngine
-
-# Build C# Frontend
-cd Frontend/BinaryDataEngine.WPF
-dotnet build --configuration Release
-dotnet test --configuration Debug
-
-# Build C++ Backend
-cd ../../Backend/DataEngine.DLL
-mkdir build
-cd build
-cmake ..
-cmake --build . --config Release
-
-# Run Integration Tests
-# (Requires both binaries and running backend service)
+**Response:**
+```json
+{
+  "command_id": 1,
+  "command": "AOB_SEARCH",
+  "error_code": 0,
+  "offset": 4660,
+  "size": 3
+}
 ```
 
-## Testing
-
-BinaryDataEngine includes comprehensive test coverage:
-
-### C# Tests (xUnit)
-- **FileSystemService**: Directory enumeration, lazy-loading
-- **HexEditorViewModel**: Hex formatting, line numbers, selection
-- **PipeClientService**: IPC communication, JSON serialization
-- **ErrorMapper**: Exception dispatch, error code translation
-
-Run tests:
-```bash
-cd Frontend/BinaryDataEngine.WPF.Tests
-dotnet test --configuration Debug
-```
-
-### C++ Tests (Google Test)
-- **AOB Search**: Pattern matching with SIMD, wildcard support
-- **Memory Mapping**: File mapping, RAII cleanup
-- **Pipe Server**: IOCP notifications, concurrent clients
-- **Error Handler**: Error code propagation, HRESULT conversion
+See [IPC Protocol](documentation/api/IPC_PROTOCOL.md) for the full specification.
 
 ## Error Codes
 
-BinaryDataEngine defines 9 error codes across all layers:
+| Code | Name | C# Exception | Description |
+|------|------|-------------|-------------|
+| `0x00000000` | Success | &mdash; | Operation completed successfully |
+| `0x80000001` | InvalidFile | `DataEngineFileException` | Invalid file handle or operation |
+| `0x80000002` | FileNotFound | `DataEngineFileException` | File not found |
+| `0x80000003` | PermissionDenied | `DataEngineFileException` | Access denied |
+| `0x80000004` | PatternNotFound | `DataEnginePatternException` | Pattern not found in data |
+| `0x80000005` | InvalidPattern | `DataEnginePatternException` | Invalid pattern format |
+| `0x80000006` | PipeError | `DataEnginePipeException` | Pipe communication error |
+| `0x80000007` | MemoryError | `DataEngineException` | Memory allocation failed |
+| `0x80000009` | UnknownError | `DataEngineException` | Unknown error |
 
-| Code | Hex | Name | C# Exception |
-|------|-----|------|--------------|
-| 0 | 0x00000000 | SUCCESS | - |
-| 1 | 0x80000001 | INVALID_FILE | `FileAccessException` |
-| 2 | 0x80000002 | FILE_NOT_FOUND | `FileAccessException` |
-| 3 | 0x80000003 | ACCESS_DENIED | `FileAccessException` |
-| 4 | 0x80000004 | OUT_OF_MEMORY | `OutOfMemoryException` |
-| 5 | 0x80000005 | INVALID_PATTERN | `PatternException` |
-| 6 | 0x80000006 | PIPE_ERROR | `PipeException` |
-| 7 | 0x80000007 | TIMEOUT | `TimeoutException` |
-| 8 | 0x80000008 | UNKNOWN_ERROR | `DataEngineException` |
+## Documentation
 
-See [Error Handling](documentation/guides/ERROR_HANDLING.md) for details.
-
-## Performance
-
-BinaryDataEngine is optimized for speed:
-
-- **Memory Mapping**: Zero-copy access to large files (tested with 1GB+ files)
-- **SIMD Optimization**: SSE4.2 acceleration for pattern matching (~2GB/s throughput)
-- **IOCP Scalability**: Sub-millisecond response times with 1000+ concurrent clients
-- **Async I/O**: Non-blocking pipe communication with Task-based concurrency
-
-See [Performance Guide](documentation/guides/PERFORMANCE.md) for benchmarks.
+| Document | Description |
+|---|---|
+| [Architecture](documentation/architecture/ARCHITECTURE.md) | System design and component interaction |
+| [API Reference](documentation/api/API.md) | C++ and C# API specifications |
+| [IPC Protocol](documentation/api/IPC_PROTOCOL.md) | Named pipe JSON protocol |
+| [Error Handling](documentation/guides/ERROR_HANDLING.md) | Error codes, exceptions, recovery |
+| [Getting Started](documentation/guides/GETTING_STARTED.md) | First-time user tutorial |
+| [Development Setup](documentation/development/SETUP.md) | Build environment configuration |
+| [Testing Guide](documentation/testing/TESTING.md) | Test strategy and execution |
+| [Performance](documentation/guides/PERFORMANCE.md) | Optimization techniques |
 
 ## Contributing
 
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.
 
-### Development Workflow
-
-1. **Fork** the repository
-2. **Create** a feature branch (`git checkout -b feature/amazing-feature`)
-3. **Commit** your changes (`git commit -m 'Add amazing feature'`)
-4. **Push** to the branch (`git push origin feature/amazing-feature`)
-5. **Open** a Pull Request
-
-See [Development Setup](documentation/development/SETUP.md) for environment configuration.
-
-## Code of Conduct
-
-This project adheres to the Contributor Covenant Code of Conduct. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for details.
-
-## Security
-
-For security vulnerabilities, please see [SECURITY.md](SECURITY.md) for responsible disclosure procedures.
-
-## License
-
-This project is licensed under the Apache License 2.0 - see [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- **Windows API**: IOCP, memory mapping, named pipes
-- **C++20 Standard Library**: Modern C++ features
-- **.NET 8**: WPF framework, async/await
-- **Google Test**: Unit testing framework
-- **xUnit.net**: .NET testing framework
-
-## Support & Community
-
-- 📖 **[Documentation](documentation/)** - Full technical documentation
-- 🐛 **[Issue Tracker](../../issues)** - Report bugs or request features
-- 💬 **[Discussions](../../discussions)** - Ask questions and share ideas
-- 📧 **Email**: support@binarydataengine.dev
+```
+fork → branch → commit → push → pull request
+```
 
 ## Roadmap
 
-BinaryDataEngine has an ambitious roadmap planned through 2027:
+| Version | Target | Focus |
+|---|---|---|
+| **1.0** | March 2026 | Core engine, hex editor, pattern search |
+| **1.1** | Q2 2026 | Performance optimization, stability |
+| **1.2** | Q3 2026 | Linux support |
+| **1.3** | Q4 2026 | macOS support |
+| **2.0** | 2027 | GPU acceleration, plugin system |
 
-- **Version 1.1** (Q2 2026): Performance optimization, UI improvements
-- **Version 1.2** (Q3 2026): Linux support with GTK+ frontend
-- **Version 1.3** (Q4 2026): macOS support with Cocoa frontend
-- **Version 2.0** (2027): GPU acceleration, cloud storage, plugin architecture
+See [ROADMAP.md](ROADMAP.md) for details.
 
-See [ROADMAP.md](ROADMAP.md) for detailed milestones and planned features.
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
 
 ---
 
 <div align="center">
-
-**[★ Star this repository if you find it useful!](../../)**
-
-Made with ❤️ by the BinaryDataEngine team
-
-[Report Bug](../../issues/new?template=bug_report.md) • [Request Feature](../../issues/new?template=feature_request.md) • [Documentation](documentation/)
-
+  <sub>Built by <a href="https://github.com/RasyaAndrean">RasyaAndrean</a></sub>
 </div>

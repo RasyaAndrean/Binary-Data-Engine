@@ -39,27 +39,13 @@ BinaryDataEngine is optimized for high-performance binary file analysis with the
 - **Storage**: NVMe SSD (Samsung 970 EVO Plus)
 - **OS**: Windows 11 Pro 22H2
 - **.NET**: 8.0.100
-- **Compiler**: MSVC 17.0 (Visual Studio 2024)
+- **Compiler**: MSVC 17.0 (Visual Studio 2022)
 
-### Pattern Search Benchmarks
+### Pattern Search
 
-#### Single Pattern Search
+The AOB search uses the Boyer-Moore-Horspool algorithm with wildcard mask support. Throughput depends on pattern length, data size, and system hardware. Actual numbers will vary by machine.
 
-| File Size | Pattern Length | Search Time | Throughput |
-|-----------|----------------|-------------|------------|
-| 100MB | 4 bytes | 12ms | 8.3 GB/s |
-| 500MB | 4 bytes | 58ms | 8.6 GB/s |
-| 1GB | 4 bytes | 115ms | 8.7 GB/s |
-| 2GB | 4 bytes | 230ms | 8.7 GB/s |
-
-#### Multiple Pattern Search
-
-| File Size | Patterns | Total Time | Avg per Pattern |
-|-----------|----------|------------|-----------------|
-| 500MB | 10 | 620ms | 62ms |
-| 500MB | 100 | 6.1s | 61ms |
-| 1GB | 10 | 1.2s | 120ms |
-| 1GB | 100 | 12.1s | 121ms |
+> **Note:** SIMD (SSE4.2 / AVX2) acceleration is planned but not yet implemented. Current search is single-threaded BMH.
 
 ### Memory Usage Benchmarks
 
