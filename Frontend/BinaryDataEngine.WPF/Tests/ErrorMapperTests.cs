@@ -1,11 +1,5 @@
-// File: ErrorMapperTests.cs
-// Description: Unit tests for C# error mapping and exception handling.
-// Dependencies: xunit
-
-
 using Xunit;
 using System;
-using BinaryDataEngine.WPF.Services;
 using BinaryDataEngine.WPF.Exceptions;
 
 namespace BinaryDataEngine.Tests
@@ -15,22 +9,8 @@ namespace BinaryDataEngine.Tests
         [Fact]
         public void ThrowIfError_SuccessCode_DoesNotThrow()
         {
-            // SUCCESS = 0
-            Assert.Throws<DataEngineException>(() => 
-            {
-                try
-                {
-                    ErrorMapper.ThrowIfError(0);
-                }
-                catch (DataEngineException)
-                {
-                    throw;
-                }
-                catch
-                {
-                    // Swallow, test expects no throw
-                }
-            }) == null;  // Actually, no throw expected
+            var ex = Record.Exception(() => ErrorMapper.ThrowIfError(0));
+            Assert.Null(ex);
         }
 
         [Fact]
@@ -124,7 +104,7 @@ namespace BinaryDataEngine.Tests
         }
 
         [Fact]
-        public void GetErrorMessage_ValidCode_Returnsstring()
+        public void GetErrorMessage_ValidCode_ReturnsString()
         {
             long FILE_NOT_FOUND = 0x80000002;
             string message = ErrorMapper.GetErrorMessage((int)FILE_NOT_FOUND);
@@ -140,8 +120,7 @@ namespace BinaryDataEngine.Tests
             string message = ErrorMapper.GetErrorMessage((int)INVALID_CODE);
 
             Assert.NotNull(message);
-            // Should indicate unknown error
-            Assert.True(message.Contains("error", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains("error", message, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]
@@ -169,17 +148,16 @@ namespace BinaryDataEngine.Tests
         {
             try
             {
-                ErrorMapper.ThrowIfError(0x80000002);  // FILE_NOT_FOUND
-                Assert.True(false, "Should have thrown");
+                ErrorMapper.ThrowIfError(0x80000002);
+                Assert.Fail("Should have thrown");
             }
             catch (DataEngineFileException)
             {
-                // Expected
                 Assert.True(true);
             }
             catch (DataEngineException)
             {
-                Assert.True(false, "Should be caught by more specific handler");
+                Assert.Fail("Should be caught by more specific handler");
             }
         }
 
@@ -188,15 +166,13 @@ namespace BinaryDataEngine.Tests
         {
             try
             {
-                ErrorMapper.ThrowIfError(0x80000002);  // FILE_NOT_FOUND
-                Assert.True(false, "Should have thrown");
+                ErrorMapper.ThrowIfError(0x80000002);
+                Assert.Fail("Should have thrown");
             }
             catch (DataEngineException ex)
             {
-                // Expected
                 Assert.NotNull(ex);
             }
         }
     }
 }
-

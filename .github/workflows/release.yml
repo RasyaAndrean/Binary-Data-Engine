@@ -8,99 +8,67 @@ on:
 jobs:
   build-release:
     runs-on: windows-latest
-    
+
     steps:
-    - uses: actions/checkout@v3
-    
+    - uses: actions/checkout@v4
+
     - name: Setup .NET
-      uses: actions/setup-dotnet@v3
+      uses: actions/setup-dotnet@v4
       with:
         dotnet-version: '8.0.x'
-    
+
     - name: Setup CMake
-      uses: actions/setup-cmake@v1
-      with:
-        cmake-version: '3.28.0'
-    
+      uses: lukka/get-cmake@latest
+
     - name: Build C++ Backend
       run: |
         cd Backend/DataEngine.DLL
-        mkdir build
-        cd build
-        cmake ..
-        cmake --build . --config Release
-    
+        cmake -B build -DCMAKE_BUILD_TYPE=Release
+        cmake --build build --config Release
+
     - name: Build C# Frontend
-      run: |
-        cd Frontend/BinaryDataEngine.WPF
-        dotnet build --configuration Release
-    
+      run: dotnet build Frontend/BinaryDataEngine.WPF/BinaryDataEngine.WPF.csproj --configuration Release
+
     - name: Run Tests
-      run: |
-        cd Frontend/BinaryDataEngine.WPF
-        dotnet test --configuration Release --no-build
-    
+      run: dotnet test Frontend/BinaryDataEngine.WPF.Tests/BinaryDataEngine.WPF.Tests.csproj --configuration Release
+
     - name: Package Application
       run: |
         mkdir -p release/BinaryDataEngine
-        xcopy "Frontend/BinaryDataEngine.WPF/bin/Release/net8.0-windows" "release/BinaryDataEngine/app" /E /I /Y
-        xcopy "Backend/DataEngine.DLL/build/Release" "release/BinaryDataEngine/backend" /E /I /Y
-        xcopy "documentation" "release/BinaryDataEngine/documentation" /E /I /Y
-        copy LICENSE "release/BinaryDataEngine/"
-        copy README.md "release/BinaryDataEngine/"
-    
+        xcopy "Frontend\BinaryDataEngine.WPF\bin\x64\Release\net8.0-windows" "release\BinaryDataEngine\app" /E /I /Y
+        xcopy "Backend\DataEngine.DLL\build\Release" "release\BinaryDataEngine\backend" /E /I /Y
+        xcopy "documentation" "release\BinaryDataEngine\documentation" /E /I /Y
+        copy LICENSE "release\BinaryDataEngine\"
+        copy README.md "release\BinaryDataEngine\"
+
     - name: Create Archive
       run: |
         cd release
-        powershell -Command "Compress-Archive -Path BinaryDataEngine -DestinationPath BinaryDataEngine-v${{ github.ref_name }}.zip"
-    
+        powershell -Command "Compress-Archive -Path BinaryDataEngine -DestinationPath BinaryDataEngine-${{ github.ref_name }}.zip"
+
     - name: Create Release
-      uses: actions/create-release@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      uses: softprops/action-gh-release@v2
       with:
-        tag_name: ${{ github.ref }}
-        release_name: BinaryDataEngine ${{ github.ref_name }}
+        name: BinaryDataEngine ${{ github.ref_name }}
         body: |
           ## Release Notes
-          
+
           BinaryDataEngine ${{ github.ref_name }} - Professional binary file analysis tool
-          
+
           ### Features
           - High-performance hex editor with real-time memory mapping
-          - SIMD-accelerated pattern search (~2GB/s)
+          - SIMD-accelerated pattern search
           - IOCP-based pipe server for concurrent connections
-          - Complete .NET 8 + C++20 implementation
-          - 84 unit tests with comprehensive coverage
-          - Professional documentation
-          
-          ### Contents
-          - Windows executable (x64)
-          - C++ backend DLL
-          - Complete source code
-          - Documentation and guides
-          - Unit tests
-          
+          - .NET 8 + C++20 implementation
+
           ### System Requirements
           - Windows 10 or later (x64)
           - .NET 8.0 Runtime
           - Visual C++ Redistributable 2022
-          
+
           ### Installation
           1. Extract the archive
           2. Run `BinaryDataEngine.exe` from the app folder
-          3. See documentation for detailed usage
-          
-          For more information, see [README.md](https://github.com/RasyaAndrean/Binary-Data-Engine/blob/main/README.md) and [ROADMAP.md](https://github.com/RasyaAndrean/Binary-Data-Engine/blob/main/ROADMAP.md)
+        files: release/BinaryDataEngine-${{ github.ref_name }}.zip
         draft: false
         prerelease: false
-    
-    - name: Upload Release Asset
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./release/BinaryDataEngine-v${{ github.ref_name }}.zip
-        asset_name: BinaryDataEngine-${{ github.ref_name }}-win64.zip
-        asset_content_type: application/zip

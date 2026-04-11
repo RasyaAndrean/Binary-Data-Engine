@@ -1,7 +1,3 @@
-// File: FileSystemService.cs
-// Description: WinAPI-based directory enumeration with lazy-loading for large trees.
-// Dependencies: System, System.IO, System.Collections.ObjectModel, System.Threading.Tasks
-// Performance: Asynchronous directory scanning; caches to avoid repeated enumeration.
 using System;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -10,7 +6,7 @@ using System.Threading.Tasks;
 namespace BinaryDataEngine.WPF.Services
 {
     /// <summary>
-    /// Provides directory enumeration and file tree population via Win32 APIs.
+    /// Provides directory enumeration and file tree population.
     /// </summary>
     public class FileSystemService
     {
@@ -20,7 +16,7 @@ namespace BinaryDataEngine.WPF.Services
         public async Task<ObservableCollection<ViewModels.FileViewModel>> EnumerateDrivesAsync()
         {
             var roots = new ObservableCollection<ViewModels.FileViewModel>();
-            
+
             try
             {
                 foreach (var drive in DriveInfo.GetDrives())
@@ -29,8 +25,12 @@ namespace BinaryDataEngine.WPF.Services
                     {
                         var vm = new ViewModels.FileViewModel
                         {
-                            Name = $"{drive.Name} ({drive.VolumeLabel})"
+                            Name = $"{drive.Name} ({drive.VolumeLabel})",
+                            Path = drive.RootDirectory.FullName,
+                            IsDirectory = true
                         };
+                        // Add dummy child to show expand arrow
+                        vm.Children.Add(new ViewModels.FileViewModel { Name = "..." });
                         roots.Add(vm);
                     }
                 }
@@ -41,7 +41,15 @@ namespace BinaryDataEngine.WPF.Services
         }
 
         /// <summary>
-        /// Asynchronously load subdirectories for a given folder.
+        /// Asynchronously load subdirectories and files for a given folder using its Path property.
+        /// </summary>
+        public Task PopulateDirectoryAsync(ViewModels.FileViewModel folderVm)
+        {
+            return PopulateDirectoryAsync(folderVm, folderVm.Path);
+        }
+
+        /// <summary>
+        /// Asynchronously load subdirectories and files for a given folder.
         /// </summary>
         public async Task PopulateDirectoryAsync(ViewModels.FileViewModel folderVm, string folderPath)
         {
@@ -50,18 +58,37 @@ namespace BinaryDataEngine.WPF.Services
                 try
                 {
                     var dirInfo = new DirectoryInfo(folderPath);
-                    
-                    // Load first-level subdirectories only (lazy-load on expansion)
+                    if (!dirInfo.Exists) return;
+
+                    // Load subdirectories
                     foreach (var subdir in dirInfo.GetDirectories())
                     {
                         try
                         {
                             var childVm = new ViewModels.FileViewModel
                             {
-                                Name = subdir.Name
+                                Name = subdir.Name,
+                                Path = subdir.FullName,
+                                IsDirectory = true
                             };
                             // Add dummy child to show "expand" arrow
                             childVm.Children.Add(new ViewModels.FileViewModel { Name = "..." });
+                            folderVm.Children.Add(childVm);
+                        }
+                        catch { /* skip if access denied */ }
+                    }
+
+                    // Load files
+                    foreach (var file in dirInfo.GetFiles())
+                    {
+                        try
+                        {
+                            var childVm = new ViewModels.FileViewModel
+                            {
+                                Name = file.Name,
+                                Path = file.FullName,
+                                IsDirectory = false
+                            };
                             folderVm.Children.Add(childVm);
                         }
                         catch { /* skip if access denied */ }
@@ -76,13 +103,13 @@ namespace BinaryDataEngine.WPF.Services
         /// </summary>
         public string GetFullPath(ViewModels.FileViewModel nodeVm, string rootPath = "")
         {
+            if (!string.IsNullOrEmpty(nodeVm.Path))
+                return nodeVm.Path;
+
             if (string.IsNullOrEmpty(rootPath))
                 return nodeVm.Name;
-            
-            if (nodeVm.Name.EndsWith("..."))
-                return rootPath;
-            
-            return Path.Combine(rootPath, nodeVm.Name);
+
+            return System.IO.Path.Combine(rootPath, nodeVm.Name);
         }
     }
 }

@@ -9,116 +9,75 @@ on:
 jobs:
   build-and-test:
     runs-on: windows-latest
-    
+
     strategy:
       matrix:
         configuration: [Debug, Release]
-    
+
     steps:
-    - uses: actions/checkout@v3
-    
+    - uses: actions/checkout@v4
+
     - name: Setup .NET
-      uses: actions/setup-dotnet@v3
+      uses: actions/setup-dotnet@v4
       with:
         dotnet-version: '8.0.x'
-    
+
     - name: Setup CMake
-      uses: actions/setup-cmake@v1
-      with:
-        cmake-version: '3.28.0'
-    
+      uses: lukka/get-cmake@latest
+
     - name: Restore NuGet dependencies
-      run: dotnet restore
-    
+      run: dotnet restore Uranus.sln
+
     - name: Build C# Frontend
-      run: |
-        cd Frontend/BinaryDataEngine.WPF
-        dotnet build --configuration ${{ matrix.configuration }}
-    
+      run: dotnet build Frontend/BinaryDataEngine.WPF/BinaryDataEngine.WPF.csproj --configuration ${{ matrix.configuration }} --no-restore
+
+    - name: Build Test Project
+      run: dotnet build Frontend/BinaryDataEngine.WPF.Tests/BinaryDataEngine.WPF.Tests.csproj --configuration ${{ matrix.configuration }} --no-restore
+
     - name: Build C++ Backend
       run: |
         cd Backend/DataEngine.DLL
-        mkdir build
-        cd build
-        cmake ..
-        cmake --build . --config ${{ matrix.configuration }}
-    
+        cmake -B build -DCMAKE_BUILD_TYPE=${{ matrix.configuration }}
+        cmake --build build --config ${{ matrix.configuration }}
+
     - name: Run C# Tests
-      run: |
-        cd Frontend/BinaryDataEngine.WPF
-        dotnet test --configuration ${{ matrix.configuration }} --no-build --verbosity normal
-    
+      run: dotnet test Frontend/BinaryDataEngine.WPF.Tests/BinaryDataEngine.WPF.Tests.csproj --configuration ${{ matrix.configuration }} --no-build --verbosity normal
+
     - name: Run C++ Tests
       if: matrix.configuration == 'Release'
       run: |
-        cd Backend/DataEngine.Test/build
-        ctest --output-on-failure
-    
+        cd Backend/DataEngine.Test
+        cmake -B build -DCMAKE_BUILD_TYPE=Release
+        cmake --build build --config Release
+        cd build
+        ctest --output-on-failure -C Release
+
     - name: Generate Coverage Report
       if: matrix.configuration == 'Debug'
-      run: |
-        cd Frontend/BinaryDataEngine.WPF
-        dotnet test --configuration Debug --collect:"XPlat Code Coverage"
-    
+      run: dotnet test Frontend/BinaryDataEngine.WPF.Tests/BinaryDataEngine.WPF.Tests.csproj --configuration Debug --collect:"XPlat Code Coverage" --results-directory ./coverage
+
     - name: Upload Coverage
       if: matrix.configuration == 'Debug'
-      uses: codecov/codecov-action@v3
+      uses: codecov/codecov-action@v4
       with:
-        files: ./coverage.xml
+        directory: ./coverage
         flags: unittests
         name: codecov-umbrella
 
-  publish-packages:
-    runs-on: windows-latest
-    needs: build-and-test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    
-    steps:
-    - uses: actions/checkout@v3
-    
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v3
-      with:
-        dotnet-version: '8.0.x'
-    
-    - name: Build NuGet Package
-      run: |
-        cd Frontend/BinaryDataEngine.WPF
-        dotnet build --configuration Release
-    
-    - name: Pack NuGet Package
-      run: |
-        cd Frontend/BinaryDataEngine.WPF
-        dotnet pack --configuration Release --output ./nupkg
-    
-    - name: Publish to GitHub Packages
-      run: |
-        dotnet nuget add source --username RasyaAndrean --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/RasyaAndrean/index.json"
-        dotnet nuget push Frontend/BinaryDataEngine.WPF/nupkg/*.nupkg --source github
-      continue-on-error: true
-    
-    - name: Publish to NuGet.org
-      run: |
-        dotnet nuget push Frontend/BinaryDataEngine.WPF/nupkg/*.nupkg --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
-      if: vars.PUBLISH_TO_NUGET == 'true'
-      continue-on-error: true
-
   code-analysis:
     runs-on: windows-latest
-    
+
     steps:
-    - uses: actions/checkout@v3
-    
+    - uses: actions/checkout@v4
+
     - name: Setup .NET
-      uses: actions/setup-dotnet@v3
+      uses: actions/setup-dotnet@v4
       with:
         dotnet-version: '8.0.x'
-    
+
     - name: Restore
-      run: dotnet restore
-    
+      run: dotnet restore Uranus.sln
+
     - name: Code Analysis
-      run: |
-        cd Frontend/BinaryDataEngine.WPF
-        dotnet build --configuration Release /p:RunCodeAnalysis=true
+      run: dotnet build Frontend/BinaryDataEngine.WPF/BinaryDataEngine.WPF.csproj --configuration Release --no-restore /p:RunCodeAnalysis=true
       continue-on-error: true

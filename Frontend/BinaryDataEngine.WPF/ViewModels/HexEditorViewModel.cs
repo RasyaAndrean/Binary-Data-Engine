@@ -25,7 +25,14 @@ namespace BinaryDataEngine.WPF.ViewModels
         public byte[] Data
         {
             get => _data;
-            set { _data = value; OnPropertyChanged(); RenderHex(); }
+            set { _data = value; OnPropertyChanged(); OnPropertyChanged(nameof(RawData)); RenderHex(); }
+        }
+
+        public byte[] RawData => _data;
+
+        public void LoadFileData(byte[] data)
+        {
+            Data = data;
         }
 
         public string HexDump { get => _hexDump; private set { _hexDump = value; OnPropertyChanged(); } }
