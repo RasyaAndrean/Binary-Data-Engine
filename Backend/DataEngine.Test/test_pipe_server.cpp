@@ -5,7 +5,7 @@
 #include <thread>
 #include <chrono>
 #include <windows.h>
-#include "../DataEngine.DLL/includes/pipe_server.hpp"
+#include "../DataEngine.DLL/src/pipe_server.hpp"
 
 class PipeServerTest : public ::testing::Test
 {

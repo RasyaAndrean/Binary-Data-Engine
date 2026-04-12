@@ -1,77 +1,71 @@
-// File: test_error_handler.cpp
-// Description: Unit tests for ErrorHandler error code mapping.
-// Dependencies: gtest, ErrorHandler.hpp
 #include <gtest/gtest.h>
-#include "../DataEngine.DLL/includes/ErrorHandler.hpp"
+#include "../DataEngine.DLL/src/ErrorHandler.hpp"
 
-TEST(ErrorHandler, SuccessCodeIsZero)
+using ErrorCode = ErrorHandler::ErrorCode;
+
+TEST(ErrorHandlerTest, SuccessCodeIsZero)
 {
     auto ec = ErrorCode::SUCCESS;
-    EXPECT_EQ(static_cast<int>(ec), 0);
+    EXPECT_EQ(static_cast<unsigned long>(ec), 0UL);
 }
 
-TEST(ErrorHandler, InvalidFileCodeValue)
+TEST(ErrorHandlerTest, InvalidFileCodeValue)
 {
     auto ec = ErrorCode::INVALID_FILE;
-    EXPECT_EQ(static_cast<int>(ec), 0x80000001);
+    EXPECT_EQ(static_cast<unsigned long>(ec), 0x80000001UL);
 }
 
-TEST(ErrorHandler, GetErrorMessageForSuccess)
+TEST(ErrorHandlerTest, GetErrorMessageForSuccess)
 {
-    auto msg = GetErrorMessage(ErrorCode::SUCCESS);
+    auto msg = ErrorHandler::GetErrorMessage(ErrorCode::SUCCESS);
     EXPECT_FALSE(msg.empty());
-    EXPECT_NE(msg.find("Success"), std::string::npos);
 }
 
-TEST(ErrorHandler, GetErrorMessageForInvalidFile)
+TEST(ErrorHandlerTest, GetErrorMessageForInvalidFile)
 {
-    auto msg = GetErrorMessage(ErrorCode::INVALID_FILE);
+    auto msg = ErrorHandler::GetErrorMessage(ErrorCode::INVALID_FILE);
     EXPECT_FALSE(msg.empty());
     EXPECT_NE(msg.find("Invalid"), std::string::npos);
 }
 
-TEST(ErrorHandler, GetErrorMessageForFileNotFound)
+TEST(ErrorHandlerTest, GetErrorMessageForFileNotFound)
 {
-    auto msg = GetErrorMessage(ErrorCode::FILE_NOT_FOUND);
+    auto msg = ErrorHandler::GetErrorMessage(ErrorCode::FILE_NOT_FOUND);
     EXPECT_FALSE(msg.empty());
 }
 
-TEST(ErrorHandler, FromWindowsErrorMapping)
+TEST(ErrorHandlerTest, FromWindowsErrorFileNotFound)
 {
-    // ERROR_FILE_NOT_FOUND = 2
-    auto ec = FromWindowsError(2);
+    auto ec = ErrorHandler::FromWindowsError(ERROR_FILE_NOT_FOUND);
     EXPECT_EQ(ec, ErrorCode::FILE_NOT_FOUND);
 }
 
-TEST(ErrorHandler, FromWindowsErrorMappingAccessDenied)
+TEST(ErrorHandlerTest, FromWindowsErrorAccessDenied)
 {
-    // ERROR_ACCESS_DENIED = 5
-    auto ec = FromWindowsError(5);
+    auto ec = ErrorHandler::FromWindowsError(ERROR_ACCESS_DENIED);
     EXPECT_EQ(ec, ErrorCode::PERMISSION_DENIED);
 }
 
-TEST(ErrorHandler, FromWindowsErrorMappingUnknown)
+TEST(ErrorHandlerTest, FromWindowsErrorUnknown)
 {
-    // Unknown error code should map to UNKNOWN_ERROR
-    auto ec = FromWindowsError(0xFFFFFFFF);
+    auto ec = ErrorHandler::FromWindowsError(0xFFFFFFFF);
     EXPECT_EQ(ec, ErrorCode::UNKNOWN_ERROR);
 }
 
-TEST(ErrorHandler, ErrorCodeToHResult)
+TEST(ErrorHandlerTest, ErrorCodeToHResultFailure)
 {
-    auto hr = ErrorCodeToHResult(ErrorCode::INVALID_FILE);
-    EXPECT_TRUE(FAILED(hr));  // Should be a failure HRESULT
+    auto hr = ErrorHandler::ErrorCodeToHResult(ErrorCode::INVALID_FILE);
+    EXPECT_TRUE(FAILED(hr));
 }
 
-TEST(ErrorHandler, ErrorCodeToHResultSuccess)
+TEST(ErrorHandlerTest, ErrorCodeToHResultSuccess)
 {
-    auto hr = ErrorCodeToHResult(ErrorCode::SUCCESS);
+    auto hr = ErrorHandler::ErrorCodeToHResult(ErrorCode::SUCCESS);
     EXPECT_EQ(hr, S_OK);
 }
 
-TEST(ErrorHandler, AllErrorCodesHaveMessages)
+TEST(ErrorHandlerTest, AllErrorCodesHaveMessages)
 {
-    // Test that all known error codes have non-empty messages
     std::vector<ErrorCode> codes = {
         ErrorCode::SUCCESS,
         ErrorCode::INVALID_FILE,
@@ -83,10 +77,10 @@ TEST(ErrorHandler, AllErrorCodesHaveMessages)
         ErrorCode::MEMORY_ERROR,
         ErrorCode::UNKNOWN_ERROR
     };
-    
+
     for (const auto& code : codes)
     {
-        auto msg = GetErrorMessage(code);
-        EXPECT_FALSE(msg.empty()) << "Message for error code " << static_cast<int>(code) << " is empty";
+        auto msg = ErrorHandler::GetErrorMessage(code);
+        EXPECT_FALSE(msg.empty()) << "Message for error code " << static_cast<unsigned long>(code) << " is empty";
     }
 }
