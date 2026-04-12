@@ -26,9 +26,9 @@ add_executable(DataEngineTest
 )
 
 if(MSVC)
-    target_compile_options(DataEngineTest PRIVATE /O2 /W4)
+    target_compile_options(DataEngineTest PRIVATE /W4 $<$<CONFIG:Release>:/O2>)
 else()
-    target_compile_options(DataEngineTest PRIVATE -O2 -Wall -Wextra)
+    target_compile_options(DataEngineTest PRIVATE -Wall -Wextra $<$<CONFIG:Release>:-O2>)
 endif()
 
 target_link_libraries(DataEngineTest PRIVATE DataEngine GTest::gtest_main)

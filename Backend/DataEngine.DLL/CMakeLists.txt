@@ -15,9 +15,9 @@ add_library(DataEngine SHARED
 )
 
 if(MSVC)
-    target_compile_options(DataEngine PRIVATE /O2 /W4)
+    target_compile_options(DataEngine PRIVATE /W4 $<$<CONFIG:Release>:/O2>)
 else()
-    target_compile_options(DataEngine PRIVATE -O2 -Wall -Wextra)
+    target_compile_options(DataEngine PRIVATE -Wall -Wextra $<$<CONFIG:Release>:-O2>)
 endif()
 
 target_include_directories(DataEngine

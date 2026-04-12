@@ -41,6 +41,8 @@ __declspec(dllexport) unsigned long MapFileToMemory(
 
 __declspec(dllexport) unsigned long ReleaseMemoryMap(HANDLE handle, unsigned char* ptr)
 {
+    (void)ptr;
+
     if (!handle)
     {
         return static_cast<unsigned long>(ErrorHandler::ErrorCode::INVALID_FILE);

@@ -6,13 +6,13 @@ using ErrorCode = ErrorHandler::ErrorCode;
 TEST(ErrorHandlerTest, SuccessCodeIsZero)
 {
     auto ec = ErrorCode::SUCCESS;
-    EXPECT_EQ(static_cast<int>(ec), 0);
+    EXPECT_EQ(static_cast<unsigned long>(ec), 0UL);
 }
 
 TEST(ErrorHandlerTest, InvalidFileCodeValue)
 {
     auto ec = ErrorCode::INVALID_FILE;
-    EXPECT_EQ(static_cast<long>(ec), 0x80000001);
+    EXPECT_EQ(static_cast<unsigned long>(ec), 0x80000001UL);
 }
 
 TEST(ErrorHandlerTest, GetErrorMessageForSuccess)
@@ -81,6 +81,6 @@ TEST(ErrorHandlerTest, AllErrorCodesHaveMessages)
     for (const auto& code : codes)
     {
         auto msg = ErrorHandler::GetErrorMessage(code);
-        EXPECT_FALSE(msg.empty()) << "Message for error code " << static_cast<int>(code) << " is empty";
+        EXPECT_FALSE(msg.empty()) << "Message for error code " << static_cast<unsigned long>(code) << " is empty";
     }
 }

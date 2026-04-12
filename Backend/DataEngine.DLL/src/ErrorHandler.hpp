@@ -6,7 +6,7 @@
 class ErrorHandler
 {
 public:
-    enum class ErrorCode : long
+    enum class ErrorCode : unsigned long
     {
         SUCCESS         = 0x00000000,
         INVALID_FILE    = 0x80000001,
