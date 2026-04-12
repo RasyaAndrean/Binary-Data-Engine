@@ -1,21 +1,37 @@
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 3.20)
 project(DataEngineTest LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(GTest REQUIRED)
-include_directories(${GTEST_INCLUDE_DIRS})
+include(FetchContent)
+FetchContent_Declare(
+    googletest
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG v1.14.0
+)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
 include_directories(../DataEngine.DLL/exports)
-include_directories(../DataEngine.DLL/includes)
+include_directories(../DataEngine.DLL/src)
 
-# build the DataEngine library as part of tests
 add_subdirectory(../DataEngine.DLL ${CMAKE_CURRENT_BINARY_DIR}/DataEngine)
 
 add_executable(DataEngineTest
     test_aob_search.cpp
+    test_memory_map.cpp
     test_memory_mapping.cpp
     test_error_handler.cpp
     test_pipe_server.cpp
 )
 
-target_compile_options(DataEngineTest PRIVATE /O2 /arch:AVX2)
-target_link_libraries(DataEngineTest PRIVATE DataEngine GTest::GTest GTest::Main)
+if(MSVC)
+    target_compile_options(DataEngineTest PRIVATE /O2 /W4)
+else()
+    target_compile_options(DataEngineTest PRIVATE -O2 -Wall -Wextra)
+endif()
+
+target_link_libraries(DataEngineTest PRIVATE DataEngine GTest::gtest_main)
+
+include(GoogleTest)
+gtest_discover_tests(DataEngineTest)

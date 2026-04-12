@@ -1,14 +1,28 @@
-# Build artifacts
+# Build output directories
 bin/
 obj/
 build/
 dist/
+
+# Compiled binaries (files only, not directories)
 *.exe
-*.dll
 *.o
 *.a
-*.lib
 *.so
+*.pdb
+*.pch
+*.ipch
+*.VC.db
+
+# DLL files (but not directories ending in .DLL)
+*.dll
+!Backend/DataEngine.DLL/
+
+# CMake generated files
+CMakeBuilds/
+CMakeFiles/
+cmake_install.cmake
+Makefile
 
 # IDE & Editor
 .vs/
@@ -21,24 +35,11 @@ dist/
 *.swo
 *~
 
-# CMake
-CMakeBuilds/
-CMakeFiles/
-cmake_install.cmake
-Makefile
-*.cmake
-
 # .NET
 .nuget/
 packages/
 *.nupkg
-.NET.sln.DotSettings
-
-# C++
-*.pdb
-*.pch
-*.ipch
-*.VC.db
+*.lib
 
 # OS
 .DS_Store

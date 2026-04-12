@@ -22,9 +22,6 @@ jobs:
       with:
         dotnet-version: '8.0.x'
 
-    - name: Setup CMake
-      uses: lukka/get-cmake@latest
-
     - name: Restore NuGet dependencies
       run: dotnet restore Uranus.sln
 
@@ -37,17 +34,17 @@ jobs:
     - name: Build C++ Backend
       run: |
         cd Backend/DataEngine.DLL
-        cmake -B build -DCMAKE_BUILD_TYPE=${{ matrix.configuration }}
+        cmake -B build
         cmake --build build --config ${{ matrix.configuration }}
 
     - name: Run C# Tests
       run: dotnet test Frontend/BinaryDataEngine.WPF.Tests/BinaryDataEngine.WPF.Tests.csproj --configuration ${{ matrix.configuration }} --no-build --verbosity normal
 
-    - name: Run C++ Tests
+    - name: Build and Run C++ Tests
       if: matrix.configuration == 'Release'
       run: |
         cd Backend/DataEngine.Test
-        cmake -B build -DCMAKE_BUILD_TYPE=Release
+        cmake -B build
         cmake --build build --config Release
         cd build
         ctest --output-on-failure -C Release
@@ -55,6 +52,7 @@ jobs:
     - name: Generate Coverage Report
       if: matrix.configuration == 'Debug'
       run: dotnet test Frontend/BinaryDataEngine.WPF.Tests/BinaryDataEngine.WPF.Tests.csproj --configuration Debug --collect:"XPlat Code Coverage" --results-directory ./coverage
+      continue-on-error: true
 
     - name: Upload Coverage
       if: matrix.configuration == 'Debug'
@@ -62,7 +60,7 @@ jobs:
       with:
         directory: ./coverage
         flags: unittests
-        name: codecov-umbrella
+      continue-on-error: true
 
   code-analysis:
     runs-on: windows-latest
